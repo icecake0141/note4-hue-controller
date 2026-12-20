@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 368" role="img">
+<title>照明を選び、正面ボタンを長押しして、明るさを上げる</title>
+<rect width="960" height="368" rx="22" fill="#112937"/>
+<g font-family="sans-serif" text-anchor="middle" fill="#fff">
+<g transform="translate(170 0)">
+<text x="0" y="46" font-size="23" fill="#81e1cf">01　照明を選ぶ</text>
+<rect x="-127" y="75" width="254" height="190" rx="14" fill="#fff"/>
+<rect x="-115" y="87" width="230" height="144" rx="5" fill="#edf1ec" stroke="#243340"/>
+<circle cy="248" r="11" fill="#112937" stroke="#112937" stroke-width="2"/>
+<rect x="126" y="111" width="9" height="34" rx="4" fill="#ffce73"/>
+<rect x="126" y="157" width="9" height="34" rx="4" fill="#ffce73"/>
+<rect x="-109" y="136" width="218" height="44" fill="#112937"/>
+<text x="0" y="121" font-size="19" fill="#112937">ライト A　　オフ</text><text x="0" y="165" font-size="19" fill="#fff">ライト B　　50%</text><text x="0" y="209" font-size="19" fill="#112937">ライト C　　オフ</text>
+<text x="0" y="321" font-size="24" fill="#ffce73">▲ ▼ で移動</text>
+</g>
+<g transform="translate(480 0)">
+<text x="0" y="46" font-size="23" fill="#81e1cf">02　調光を開く</text>
+<rect x="-127" y="75" width="254" height="190" rx="14" fill="#fff"/>
+<rect x="-115" y="87" width="230" height="144" rx="5" fill="#edf1ec" stroke="#243340"/>
+<circle cy="248" r="11" fill="#ffce73" stroke="#112937" stroke-width="2"/>
+<rect x="126" y="111" width="9" height="34" rx="4" fill="#bccbd2"/>
+<rect x="126" y="157" width="9" height="34" rx="4" fill="#bccbd2"/>
+<text x="0" y="118" font-size="19" fill="#112937">ライト B</text><text x="0" y="179" font-size="50" fill="#112937">50%</text>
+<rect x="-87" y="195" width="174" height="12" fill="#c3cecb"/>
+<rect x="-87" y="195" width="87" height="12" fill="#112937"/>
+<text x="0" y="321" font-size="24" fill="#ffce73">● を長押し</text>
+</g>
+<g transform="translate(790 0)">
+<text x="0" y="46" font-size="23" fill="#81e1cf">03　明るくする</text>
+<rect x="-127" y="75" width="254" height="190" rx="14" fill="#fff"/>
+<rect x="-115" y="87" width="230" height="144" rx="5" fill="#edf1ec" stroke="#243340"/>
+<circle cy="248" r="11" fill="#112937" stroke="#112937" stroke-width="2"/>
+<rect x="126" y="111" width="9" height="34" rx="4" fill="#ffce73"/>
+<rect x="126" y="157" width="9" height="34" rx="4" fill="#bccbd2"/>
+<text x="0" y="118" font-size="19" fill="#112937">ライト B</text><text x="0" y="179" font-size="50" fill="#112937">70%</text>
+<rect x="-87" y="195" width="174" height="12" fill="#c3cecb"/>
+<rect x="-87" y="195" width="122" height="12" fill="#112937"/>
+<text x="0" y="321" font-size="24" fill="#ffce73">▲ を2回</text>
+</g>
+</g></svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 229" role="img">
+<title>NOTE4からWi-FiでHue Bridgeに指示し、Bridgeが照明を操作する</title>
+<rect width="960" height="229" rx="22" fill="#112937"/>
+<g font-family="sans-serif" text-anchor="middle" fill="#fff">
+<path d="M210 101H389m-14-10 14 10-14 10M566 101H745m-14-10 14 10-14 10" fill="none" stroke="#81e1cf" stroke-width="3"/>
+<text x="300" y="79" font-size="20" fill="#81e1cf">Wi-Fi</text><text x="656" y="79" font-size="19" fill="#81e1cf">照明を操作</text>
+<rect x="64" y="46" width="126" height="106" rx="12" fill="white"/>
+<rect x="74" y="56" width="106" height="73" rx="4" fill="#dce7e6"/>
+<text x="127" y="105" font-size="32" fill="#112937">70%</text><circle cx="127" cy="140" r="6" fill="#112937"/>
+<rect x="426" y="46" width="108" height="108" rx="22" fill="white"/>
+<circle cx="480" cy="106" r="26" fill="none" stroke="#277887" stroke-width="5"/>
+<circle cx="462" cy="64" r="4" fill="#277887"/><circle cx="480" cy="64" r="4" fill="#277887"/><circle cx="498" cy="64" r="4" fill="#277887"/>
+<circle cx="833" cy="88" r="66" fill="#ffce73" opacity=".12"/>
+<path d="M814 126C814 112 793 109 793 83A40 40 0 1 1 873 83C873 109 852 112 852 126Z" fill="#ffce73"/>
+<path d="M815 136h36m-31 10h26" stroke="white" stroke-width="6" stroke-linecap="round"/>
+<text x="127" y="197" font-size="22" fill="#fff">NOTE4</text><text x="480" y="197" font-size="22" fill="#fff">Hue Bridge</text><text x="833" y="197" font-size="22" fill="#fff">Hue 照明</text>
+</g></svg>

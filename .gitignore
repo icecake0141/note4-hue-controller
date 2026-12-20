@@ -1,0 +1,17 @@
+# Only reviewed source and documentation belong here.
+/*
+!/.gitignore
+!/README.md
+!/docs/
+!/src/
+/docs/*
+!/docs/controls.svg
+!/docs/network.svg
+/src/*
+!/src/ui.c
+!/src/ui.h
+!/src/buttons.c
+!/src/buttons.h
+!/src/areas.h
+!/src/demo.c
+!/src/check.c
