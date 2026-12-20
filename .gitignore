@@ -2,11 +2,14 @@
 /*
 !/.gitignore
 !/README.md
+!/README.en.md
 !/docs/
 !/src/
 /docs/*
 !/docs/controls.svg
 !/docs/network.svg
+!/docs/controls.en.svg
+!/docs/network.en.svg
 /src/*
 !/src/ui.c
 !/src/ui.h
