@@ -4,11 +4,23 @@
 
 Control your lights with three buttons. Select a light and tap the front button to turn it on or off. Hold the same button to adjust the brightness. When the remote goes to sleep, it leaves an English vocabulary card on the screen.
 
-![Select Lamp B, hold the front button to open the dimmer, then press up twice to go from 50% to 70%.](docs/controls.en.svg)
+![A walkthrough of dimming Lamp B, picking a color, sleeping with a flashcard and waking the remote.](docs/tour.en.gif)
 
 *The diagrams use made-up names and values to illustrate the controls. The device interface is in Japanese.*
 
-**This repository includes an offline PC demo and the C code that handles button input and menu navigation.** The sections below describe the physical remote. Flashable firmware, connection settings and audio files are outside the scope of this release.
+## Try it in your browser
+
+**Save [demo.html](demo.html) and open it in a browser.** On GitHub, open the file and use the download button in the upper right. Select **English** for English instructions. This single file runs offline without an account or device.
+
+1. Select **Hold ●**, then tap ▲ twice. Lamp B goes from 50% to 70%. [See the steps as a still image](docs/controls.en.svg)
+2. Select **Hold ▲** for white tones, then again for colors. Choose with ▲ or ▼ and tap ● to see the light change below the device.
+3. Open **Scenes**, select 夕暮れ (Sunset) and tap ● to change all three lights in Room A. Browse **Flashcards**, then select **▲ + ▼ Sleep** to keep a card on screen. Tap ▼ to wake.
+
+Hold a device button for about 0.8 seconds or use the one-click hold controls. On a keyboard, use ↑, ↓ and Enter. Add Shift for a long press.
+
+![Top row from left to right shows the light list, dimmer and white tones. Bottom row shows colors, scenes and a flashcard.](docs/screens.png)
+
+The demo simulates six lights and three flashcards. It never contacts real lights. Pronunciation requires a local English voice. Settings and automatic sleep are omitted. The sections below describe the physical remote. The repository excludes flashable firmware, connection settings and audio files.
 
 ## Hardware
 
@@ -29,6 +41,8 @@ The remote uses the **monochrome ZECTRIX NOTE4 Developer Kit**. The display, but
 This project targets the [monochrome NOTE4 Developer Kit](https://wiki.zectrix.com/en/software/note4-development-guide). The [four-color NOTE4C](https://wiki.zectrix.com/en/hardware/note4c/quick-start) uses a different panel and refresh process. The two models require different display firmware.
 
 ## Using the physical remote
+
+![Use the two side buttons to navigate and dim lights. Tap the front button to toggle a light or hold it for the dimmer.](docs/hardware.en.png)
 
 | Task | Controls |
 | --- | --- |

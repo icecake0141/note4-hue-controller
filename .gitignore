@@ -3,6 +3,7 @@
 !/.gitignore
 !/README.md
 !/README.en.md
+!/demo.html
 !/docs/
 !/src/
 /docs/*
@@ -10,6 +11,11 @@
 !/docs/network.svg
 !/docs/controls.en.svg
 !/docs/network.en.svg
+!/docs/hardware.png
+!/docs/hardware.en.png
+!/docs/screens.png
+!/docs/tour.gif
+!/docs/tour.en.gif
 /src/*
 !/src/ui.c
 !/src/ui.h

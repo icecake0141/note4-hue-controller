@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
+<title>NOTE4 / Hue • Demo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f3ed;color:#143633;font:16px/1.6 Arial,"Yu Gothic UI",sans-serif}
+main{max-width:1140px;margin:auto;padding:0 4% 36px}
+header,footer,.line,nav,.keys,.lamps{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{height:84px;border-bottom:1px solid #ccd4cc;letter-spacing:2px}
+button{font:inherit;font-weight:600;cursor:pointer;border:1px solid #b6c7bf;background:transparent;color:inherit;border-radius:10px;padding:9px 13px;touch-action:manipulation;user-select:none}
+button:hover{background:#e1e9de}button:focus-visible{outline:3px solid #e56f2d;outline-offset:3px}
+button:active,.down{transform:translateY(2px);background:#ffd18a!important}
+header button{font-size:14px;padding:5px 12px}
+article{display:grid;grid-template-columns:54% 42%;gap:4%;align-items:center;padding:50px 0}
+.stage{min-width:0;text-align:center}
+.hardware{width:100%;container-type:inline-size;padding:6% 9% 9% 6%;user-select:none}
+.unit{position:relative;width:100%;padding:5% 5% 14%;background:linear-gradient(120deg,#fff,#eeeee8 80%);border-radius:6cqw;box-shadow:inset 0 -3px 5px #c5c4b9,0 1.2cqw 0 #cccbbf,0 3cqw 4cqw -1cqw #35403145,0 0 0 1px #d6d7d0}
+.lcd{display:block;width:100%;aspect-ratio:4/3;border-radius:1%;box-shadow:0 0 0 .6cqw #373932,0 0 0 .85cqw #bfc2b8}
+.unit button{position:absolute;padding:0;background:#fafaf6;border:1px solid #c7c8bf;color:#48514d;box-shadow:0 .6cqw .7cqw #263a3430;font-size:2.8cqw;display:grid;place-items:center}
+.unit button:hover{background:#ffe3af}
+#front{width:11%;aspect-ratio:1;left:44.5%;bottom:2.5%;border-radius:50%}
+#up,#down{width:8%;height:16%;right:-6%;border-radius:0 1.7cqw 1.7cqw 0}
+#up{top:21%}#down{top:41%}
+small,footer{font-size:14px;color:#506962}
+h1{font-size:clamp(24px,3vw,36px);line-height:1.3;margin:10px 0}
+p{margin:8px 0 18px}
+.eyebrow{letter-spacing:2px;color:#116b60;font-weight:bold;font-size:13px}
+.keys{margin:8px 0}.keys button{flex:1;background:white;padding:10px 3px}
+.keys button:hover{background:#e7f4ec}
+nav{flex-wrap:wrap;justify-content:start;padding-top:12px;border-top:1px solid #c6d1c9}
+nav button{font-size:14px;border-radius:25px}
+nav .active{color:white;background:#125b52;border-color:#125b52}
+.lamps{background:#122e30;border-radius:14px;padding:16px 12px;color:#fff;margin:18px 0}
+.lamps button{border:1px solid transparent;font:14px Arial;padding:6px 0;width:16%;color:white}
+.lamps button:hover,.lamps .sel{border-color:#7caba2;background:#ffffff10}
+i{display:block;margin:4px auto 12px;width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:0 0 16px var(--c);opacity:var(--o)}
+footer{padding-top:18px;border-top:1px solid #ccd4cc;align-items:start}
+#msg{min-height:26px;color:#116b60;font-size:14px}
+@media(max-width:810px){main{max-width:575px}article{display:block;padding:10px 0}header{height:60px}.hardware{max-width:460px;margin:auto}aside{margin-top:15px}.lamps{margin:10px 0}footer{display:block}.keys button{font-size:14px}}
+</style>
+<main>
+<header><b>NOTE4 / HUE</b><div><button id="reset"></button> <button id="lang"></button></div></header>
+<article>
+<div class="stage">
+<div class="hardware"><div class="unit">
+<svg class="lcd" viewBox="0 0 400 300" role="img" aria-live="polite"></svg>
+<button id="up" data-key="u">▲</button><button id="down" data-key="d">▼</button><button id="front" data-key="f">●</button>
+</div></div>
+<small id="caption"></small>
+<div class="lamps"></div>
+</div>
+<aside>
+<div class="eyebrow">OFFLINE DEMO</div>
+<h1></h1><p id="hint"></p>
+<div class="keys"><button data-key="u"></button><button data-key="d"></button><button data-key="f"></button></div>
+<div class="keys"><button data-key="U"></button><button data-key="D"></button><button data-key="F"></button></div>
+<p id="msg" role="status"></p>
+<nav></nav>
+</aside>
+</article>
+<footer><span id="help"></span><span id="note"></span></footer>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+let en=location.hash==='#en';
+const tr=(ja,english)=>en?english:ja;
+const pages=['list','detail','white','color','area','menu','level','scene','study','sleep'];
+const titles=['照明一覧','個別操作','色温度','カラー','グループ','一括操作','一括調光','シーン','単語帳','休止'];
+const names=['Lights','Dimmer','White','Color','Groups','Group controls','Group dimmer','Scenes','Flashcards','Sleep'];
+const whites=['ろうそくの光','電球色','暖かい白','温白色','白色','昼白色','昼光色'];
+const tones=['#ff943c','#ffb255','#ffce89','#ffdfab','#fff0cf','#fffbea','#e1f2ff'];
+const colors=['赤','オレンジ','黄','緑','青','紫'], hues=['#ff5347','#ff963f','#ffdb43','#52f486','#5baeff','#c179ff'];
+const groups=['ルーム A','ルーム B','ゾーン C'], scenes=['読書','夕暮れ','集中'];
+const cards=[
+['glow','/ɡloʊ/','ほのかに光る','glows · glowed · glowing','The lamp glows softly.','ランプが柔らかく光る。'],
+['dim','/dɪm/','暗くする','dims · dimmed · dimming','Please dim the lights.','明かりを暗くしてください。'],
+['shine','/ʃaɪn/','輝く','shines · shone · shining','Stars shine at night.','夜には星が輝く。']];
+let page,row,choice,group,menu,scene,level,card,mute,lamps;
+const letter=i=>'ABCDEF'[i], lamp=i=>'ライト '+letter(i);
+const members=()=>[[0,1,2],[3,4,5],[0,3]][group].map(i=>lamps[i]);
+const any=()=>lamps.some(x=>x.on);
+const wrap=(x,n)=>(x+n)%n;
+function reset(){
+  page='list';row=1;group=menu=scene=card=0;mute=false;
+  lamps=[80,50,0,30,0,60].map((n,i)=>{
+    const w=[1,3,2,5,4,2][i];
+    return {on:!!n,n:n||50,w,hex:tones[w]};
+  });
+  render();
+}
+function go(p){
+  if(p==='area'||p==='scene')row=8;
+  else if(p==='study')row=7;
+  else if(['detail','white','color'].includes(p)&&row>=6)row=1;
+  if(p==='white')choice=lamps[row].w;
+  if(p==='color')choice=0;
+  if(p==='level')level=members()[0].n;
+  page=p;render();
+}
+function speak(){
+  if(mute)return tr('消音中','Muted');
+  const voice=window.speechSynthesis?.getVoices().find(v=>v.localService&&/^en[-_]/i.test(v.lang));
+  if(!voice)return tr('端末内の英語音声がありません','No local English voice available');
+  const u=new SpeechSynthesisUtterance(cards[card][0]);u.voice=voice;u.lang=voice.lang;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+  return cards[card][0];
+}
+function act(k){
+  const front=k==='f',back=k==='F',step=k==='d'?1:k==='u'?-1:0,l=lamps[row];
+  const dim=n=>Math.max(1,Math.min(100,n-step*10));
+  let msg='';
+  if(page==='sleep'){
+    if(front||k==='d'){if(front)msg=speak();page='list'}
+  }else if(page==='list'){
+    if(step)row=wrap(row+step,9);
+    else if(k==='D'){mute=!mute;if(mute)window.speechSynthesis?.cancel()}
+    else if(l){if(front)l.on=!l.on;else if(back)page='detail'}
+    else if(front){
+      if(row===6){const on=!any();lamps.forEach(x=>x.on=on)}
+      if(row===7)page='study';
+      if(row===8)page='area';
+    }
+  }else if(page==='detail'){
+    if(step){l.n=dim(l.n);l.on=true}
+    if(front)l.on=!l.on;
+    if(back)page='list';
+    if(k==='U')return go('white');
+  }else if(page==='white'||page==='color'){
+    const white=page==='white';
+    if(back)page='detail';
+    if(k==='U')return go(white?'color':'white');
+    if(step)choice=wrap(choice-step,white?7:6);
+    if(front){
+      l.on=true;l.hex=(white?tones:hues)[choice];
+      if(white)l.w=choice;else page='detail';
+      msg=tr('適用しました','Applied');
+    }
+  }else if(page==='area'){
+    if(step)group=wrap(group+step,4);
+    if(group===3){if(front||back){group=0;page='list'}}
+    else if(back){page='menu';menu=0}
+    else if(front){const on=!members().some(x=>x.on);members().forEach(x=>x.on=on)}
+  }else if(page==='menu'){
+    if(step)menu=1-menu;
+    if(back)page='area';
+    if(front)return go(menu?'scene':'level');
+  }else if(page==='level'||page==='scene'){
+    if(back)page='menu';
+    if(step){if(page==='level')level=dim(level);else scene=wrap(scene+step,3)}
+    if(front){
+      members().forEach(x=>{
+        x.on=true;
+        if(page==='level')x.n=level;
+        else{x.n=[75,30,95][scene];x.w=[3,0,6][scene];x.hex=tones[x.w]}
+      });
+      msg=tr('適用しました','Applied');
+    }
+  }else if(page==='study'){
+    if(step)card=wrap(card+step,cards.length);
+    if(front)msg=speak();
+    if(back)page='list';
+  }
+  render(msg);
+}
+function draw(){
+  const idx=pages.indexOf(page),l=lamps[row],bg='#f2f3ea',ink='#151815';
+  let s='';
+  function box(x,y,w,h,c=ink){s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>'}
+  function txt(x,y,t,n=18,a='middle',inv=false,bold=600){
+    s+='<text x="'+x+'" y="'+(y+n*.35)+'" text-anchor="'+a+'" fill="'+(inv?bg:ink)+'" font-size="'+n+'" font-weight="'+bold+'" font-family="Arial,Yu Gothic UI,sans-serif">'+t+'</text>';
+  }
+  box(0,0,400,300,bg);
+  const guide=(a,b,c)=>[a,b,c].forEach((t,i)=>txt([56,184,323][i],278,t,15));
+  function rows(items,sel,stats=[],start=0){
+    items.slice(start,start+8).forEach((t,i)=>{
+      const y=57+i*26,inv=sel===start+i;
+      if(inv)box(9,y-12,382,25);
+      txt(30,y,t,18,'start',inv);
+      txt(376,y,stats[start+i]||'',18,'end',inv);
+    })
+  }
+  if(page==='study'||page==='sleep'){
+    const [w,ipa,meaning,forms,example,ja]=cards[card];
+    txt(13,22,w,28,'start');txt(386,22,ipa,19,'end');
+    txt(13,52,'動詞　'+meaning,18,'start');txt(13,82,forms,17,'start');
+    txt(13,116,'例文で覚える英単語',15,'start');box(13,142,374,2);
+    txt(13,174,example,23,'start');txt(13,214,ja,18,'start');box(10,249,380,2);
+    if(page==='study')guide('▲▼ 前後','● 発音','●長押し 戻る');
+    else guide('休止','● / ▼ 復帰','0'+(card+1)+' / 03');
+  }else{
+    txt(9,21,titles[idx],19,'start');txt(160,21,'04/12  19:30',19);
+    txt(271,21,mute?'消音':'接続済',15);txt(382,21,'▰  82%',18,'end');
+    box(10,40,380,2);box(10,256,380,2);
+    if(page==='list'){
+      rows([...lamps.map((_,i)=>lamp(i)),any()?'全消灯':'全点灯','単語帳','部屋・ゾーン'],row,lamps.map(x=>x.on?x.n+'%':'消灯'),row===8?1:0);
+      box(394,row===8?65:45,3,165);
+      guide('▲▼ 選択',l?'● 点消灯':row===6?'● 実行':'● 開く',l?'●長押し 詳細':'▲▼長押し 休止');
+    }else if(page==='detail'||page==='level'){
+      const single=page==='detail',on=!single||l.on,n=single?l.n:level;
+      txt(200,72,single?lamp(row):groups[group],21);
+      txt(200,136,on?n+'%':'消灯',58);
+      box(42,196,316,2);if(on)box(42,188,316*n/100,8);
+      if(single)txt(200,228,'▲ 長押し　色温度 / カラー',16);
+      guide('▲▼ 調光',single?'● 点消灯':'● 適用','●長押し 戻る');
+    }else if(page==='white'||page==='color'){
+      const w=page==='white';
+      txt(200,72,lamp(row),21);txt(200,w?120:145,(w?whites:colors)[choice],w?34:42);
+      if(w){
+        txt(200,160,['赤みの強い光','くつろげる暖かな光','ほんのりオレンジ色','柔らかな白','暖かさと涼しさの中間','自然光に近い白','青みのある白'][choice],17);
+        whites.forEach((_,i)=>box(35+48*i,i===choice?181:187,41,i===choice?15:3))
+      }
+      txt(200,224,'▲ 長押し　'+(w?'カラー':'色温度'),16);
+      guide('▲▼ 選択','● 適用','●長押し 戻る');
+    }else if(page==='area'){
+      rows([...groups,'一覧に戻る'],group,['部屋','部屋','ゾーン']);
+      guide('▲▼ 選択',group===3?'● 戻る':'● 点消灯','●長押し 詳細');
+    }else{
+      if(page==='menu')rows(['一括調光','シーン'],menu);
+      else rows(scenes,scene);
+      guide('▲▼ 選択',page==='menu'?'● 開く':'● 適用','●長押し 戻る');
+    }
+  }
+  $('.lcd').innerHTML=s;
+  $('.lcd').setAttribute('aria-label',$('.lcd').textContent);
+}
+function render(msg=''){
+  draw();
+  document.documentElement.lang=en?'en':'ja';
+  $('#lang').textContent=en?'日本語':'English';
+  $('#reset').textContent=tr('最初に戻す','Reset');
+  $('#caption').textContent=tr('下の光を選んで、操作するライトを変更','Select a light below to control it');
+  const hints=[
+    ['▲▼で照明を選び、●で点消灯。●を長押しすると明るさを調整できます。','Select a light with ▲ or ▼. Tap ● to toggle it or hold ● to open the dimmer.'],
+    ['▲▼で明るさを10ずつ変更。▲長押しで白い光の色合いを選べます。','Tap ▲ or ▼ to adjust brightness in steps of 10. Hold ▲ to choose a shade of white.'],
+    ['▲▼で白色を選び、●で適用。もう一度▲を長押しするとカラーに切り替わります。','Choose a white tone with ▲ or ▼ and tap ● to apply. Hold ▲ again for colors.'],
+    ['▲▼で色を選び、●で適用。画面下のライトに色が反映されます。','Select a color with ▲ or ▼ and tap ●. Watch the light below the screen change.'],
+    ['部屋を選び、●で点消灯。●長押しで調光やシーンを開きます。','Choose a group. Tap ● to toggle it or hold ● for dimming and scenes.'],
+    ['▲▼で一括調光かシーンを選び、●で開きます。','Select group brightness or scenes with ▲ or ▼ and tap ●.'],
+    ['▲▼で明るさを決め、●でグループに適用します。','Set brightness with ▲ or ▼ and tap ● to apply it to the group.'],
+    ['▲▼で読書・夕暮れ・集中を選び、●で適用します。','Choose Reading, Sunset or Focus with ▲ or ▼. Tap ● to apply.'],
+    ['▲▼で3枚のカードを移動。●で端末内の英語音声を再生します。','Browse three cards with ▲ or ▼. Tap ● to hear a local English voice if available.'],
+    ['休止中もカードは残ります。▼で静かに復帰。●で発音して復帰します。','The card stays visible. Tap ▼ to wake silently or ● to hear the word as you wake.']
+  ];
+  const i=pages.indexOf(page);
+  $('h1').textContent=en?names[i]:titles[i];
+  $('#hint').textContent=tr(...hints[i]);
+  if(page==='list'&&row>=6)$('#hint').textContent=row===6?tr('●で6灯をまとめて点消灯します。','Tap ● to switch all six lights together.'):tr('●を押して開きます。','Tap ● to open the selected item.');
+  $('#msg').textContent=msg||(mute?tr('消音中','Muted'):'');
+  $('#help').textContent=tr('キー操作　↑ ↓ Enter ／ Shift と同時押しで長押し','Keys: ↑ ↓ Enter · Add Shift to hold');
+  $('#note').textContent=tr('架空の6灯を使うデモです。実際の照明には接続しません。','Six simulated lights. No connection to real devices.');
+  const keys=tr(['▲ 上','▼ 下','● 正面','▲ 長押し','▼ 長押し','● 長押し'],['▲ Up','▼ Down','● Front','Hold ▲','Hold ▼','Hold ●']);
+  all('.keys button').forEach((b,j)=>b.textContent=keys[j]);
+  all('.unit button').forEach((b,j)=>b.setAttribute('aria-label',keys[j]));
+  all('.lamps button').forEach((b,j)=>{
+    const x=lamps[j];
+    b.style.setProperty('--c',x.on?x.hex:'#779291');
+    b.style.setProperty('--o',x.on ? .3+x.n*.007 : .35);
+    b.innerHTML='<i></i>'+letter(j)+' '+(x.on?x.n+'%':tr('消灯','Off'));
+    b.classList.toggle('sel',row===j);
+  });
+  all('nav button').forEach(b=>{
+    b.textContent=(b.dataset.page==='sleep'?'▲ + ▼  ':'')+(en?names:titles)[pages.indexOf(b.dataset.page)];
+    b.classList.toggle('active',page===b.dataset.page);
+  })
+}
+for(let j=0;j<6;j++){
+  const b=document.createElement('button');
+  b.onclick=()=>{row=j;go('list')};$('.lamps').append(b);
+}
+for(const p of ['list','detail','white','color','area','scene','study','sleep']){
+  const b=document.createElement('button');b.dataset.page=p;
+  b.onclick=()=>{if(group===3)group=0;go(p)};$('nav').append(b);
+}
+all('.keys button').forEach(b=>b.onclick=()=>act(b.dataset.key));
+all('.unit button').forEach(b=>{
+  let timer,held=false;
+  b.onpointerdown=e=>{
+    if(e.button!==0)return;
+    b.setPointerCapture(e.pointerId);held=false;
+    timer=setTimeout(()=>{held=true;act(b.dataset.key.toUpperCase())},800);
+  };
+  b.onpointercancel=b.onpointerup=()=>clearTimeout(timer);
+  b.oncontextmenu=e=>e.preventDefault();
+  b.onclick=e=>{if(!held||!e.detail)act(b.dataset.key);held=false}
+});
+document.addEventListener('click',e=>{
+  if(e.detail&&e.target.closest('button'))e.target.closest('button').blur();
+});
+window.onkeydown=e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  const k={ArrowUp:'u',ArrowDown:'d',Enter:'f'}[e.key];
+  if(!k||e.key==='Enter'&&e.target.tagName==='BUTTON'&&!e.shiftKey)return;
+  e.preventDefault();if(!e.repeat)act(e.shiftKey?k.toUpperCase():k);
+};
+$('#lang').onclick=()=>{en=!en;render()};
+$('#reset').onclick=()=>{window.speechSynthesis?.cancel();reset()};
+window.speechSynthesis?.getVoices();
+reset();
+</script>
+</html>
