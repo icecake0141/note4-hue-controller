@@ -22,6 +22,18 @@ Hold a device button for about 0.8 seconds or use the one-click hold controls. O
 
 The demo simulates six lights and three flashcards. It never contacts real lights. Pronunciation requires a local English voice. Settings and automatic sleep are omitted. The sections below describe the physical remote. The repository excludes flashable firmware, connection settings and audio files.
 
+### Customize the light list
+
+Open **Choose lights** and select one to six simulated lights. Try keeping only B and C. Click ↑ beside C to put it first, rename it “Reading” and choose **Apply**. The list now starts with Reading, Light B and All off. Use fictional labels. Resetting or reloading the page restores the defaults.
+
+## Windows setup
+
+![The Windows practice screen shows Light C in second place with a custom display label.](docs/wizard.png)
+
+In the device development version, the PC discovers the Hue Bridge. Press the physical link button for first-time registration. Select lights on the left, then set their order and labels on the right. Choose 確認へ (review) before saving the list for the firmware build.
+
+The screenshot shows fictional lights in practice mode. The browser demo lets you try selection and ordering offline. The Windows connection tool and personalized profiles are excluded from this repository. The new V2 configuration has passed a firmware build. Testing on the device is pending.
+
 ## Hardware
 
 The remote uses the **monochrome ZECTRIX NOTE4 Developer Kit**. The display, buttons, speaker and rechargeable battery are built in. Assembly requires no soldering or external circuitry.
@@ -56,7 +68,9 @@ This project targets the [monochrome NOTE4 Developer Kit](https://wiki.zectrix.c
 
 ### Which lights does “All off” affect?
 
-The command applies to the six lights in the list. If any were on at the last update, the menu offers “All off.” If all were off, it offers “All on.” The command is unavailable while any light’s state is unknown. Tapping ● sends commands one at a time without asking for confirmation. If the connection drops, some lights may stay in their previous state.
+The command applies to the one to six lights in the list. If any were on at the last update, the menu offers “All off.” If all were off, it offers “All on.” The command is unavailable while any light’s state is unknown. Tapping ● sends commands one at a time without asking for confirmation. If the connection drops, some lights may stay in their previous state.
+
+Rooms, zones and scenes follow the groups on the Bridge. They may affect lights you removed from the list.
 
 ### Sleep and wake
 

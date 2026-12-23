@@ -40,6 +40,18 @@ i{display:block;margin:4px auto 12px;width:18px;height:18px;border-radius:50%;ba
 footer{padding-top:18px;border-top:1px solid #ccd4cc;align-items:start}
 #msg{min-height:26px;color:#116b60;font-size:14px}
 @media(max-width:810px){main{max-width:575px}article{display:block;padding:10px 0}header{height:60px}.hardware{max-width:460px;margin:auto}aside{margin-top:15px}.lamps{margin:10px 0}footer{display:block}.keys button{font-size:14px}}
+dialog{border:0;border-radius:18px;background:#fafaf6;color:inherit;padding:22px;width:min(540px,94%);margin:auto}
+dialog::backdrop{background:#102728aa}
+dialog h2{margin:0;font-size:22px}
+dialog p{font-size:14px}
+#draft>div{display:flex;gap:6px;align-items:center;margin:6px 0}
+#draft input[type=text]{flex:1;min-width:0;font:inherit;width:100%;padding:7px;border:1px solid #a4b7ac;border-radius:7px}
+#draft input[type=checkbox]{width:18px;height:18px;accent-color:#125b52}
+#draft button{padding:6px;width:38px}
+button:disabled{opacity:.45;cursor:default}
+#apply,#custom{color:white;background:#125b52}
+#warning{color:#942f14;min-height:1.5em;margin:6px 0}
+#custom{margin:0 0 10px}
 </style>
 <main>
 <header><b>NOTE4 / HUE</b><div><button id="reset"></button> <button id="lang"></button></div></header>
@@ -58,11 +70,17 @@ footer{padding-top:18px;border-top:1px solid #ccd4cc;align-items:start}
 <div class="keys"><button data-key="u"></button><button data-key="d"></button><button data-key="f"></button></div>
 <div class="keys"><button data-key="U"></button><button data-key="D"></button><button data-key="F"></button></div>
 <p id="msg" role="status"></p>
+<button id="custom"></button>
 <nav></nav>
 </aside>
 </article>
 <footer><span id="help"></span><span id="note"></span></footer>
 </main>
+<dialog aria-labelledby="dialog-title">
+<h2 id="dialog-title"></h2><p id="instructions"></p>
+<div id="draft"></div><p id="warning" role="alert"></p>
+<div class="line"><button id="cancel"></button><button id="apply"></button></div>
+</dialog>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
@@ -79,23 +97,24 @@ const cards=[
 ['glow','/ɡloʊ/','ほのかに光る','glows · glowed · glowing','The lamp glows softly.','ランプが柔らかく光る。'],
 ['dim','/dɪm/','暗くする','dims · dimmed · dimming','Please dim the lights.','明かりを暗くしてください。'],
 ['shine','/ʃaɪn/','輝く','shines · shone · shining','Stars shine at night.','夜には星が輝く。']];
-let page,row,choice,group,menu,scene,level,card,mute,lamps;
-const letter=i=>'ABCDEF'[i], lamp=i=>'ライト '+letter(i);
-const members=()=>[[0,1,2],[3,4,5],[0,3]][group].map(i=>lamps[i]);
+let page,row,choice,group,menu,scene,level,card,mute,lamps,pool;
+const letter=i=>'ABCDEF'[i], lamp=i=>lamps[i].label;
+const members=()=>[[0,1,2],[3,4,5],[0,3]][group].map(i=>pool[i]);
 const any=()=>lamps.some(x=>x.on);
 const wrap=(x,n)=>(x+n)%n;
 function reset(){
   page='list';row=1;group=menu=scene=card=0;mute=false;
-  lamps=[80,50,0,30,0,60].map((n,i)=>{
+  pool=[80,50,0,30,0,60].map((n,i)=>{
     const w=[1,3,2,5,4,2][i];
-    return {on:!!n,n:n||50,w,hex:tones[w]};
+    return {id:i,label:"ライト "+letter(i),on:!!n,n:n||50,w,hex:tones[w]};
   });
+  lamps=pool.slice();
   render();
 }
 function go(p){
-  if(p==='area'||p==='scene')row=8;
-  else if(p==='study')row=7;
-  else if(['detail','white','color'].includes(p)&&row>=6)row=1;
+  if(p==='area'||p==='scene')row=lamps.length+2;
+  else if(p==='study')row=lamps.length+1;
+  else if(['detail','white','color'].includes(p)&&row>=lamps.length)row=0;
   if(p==='white')choice=lamps[row].w;
   if(p==='color')choice=0;
   if(p==='level')level=members()[0].n;
@@ -116,13 +135,13 @@ function act(k){
   if(page==='sleep'){
     if(front||k==='d'){if(front)msg=speak();page='list'}
   }else if(page==='list'){
-    if(step)row=wrap(row+step,9);
+    if(step)row=wrap(row+step,lamps.length+3);
     else if(k==='D'){mute=!mute;if(mute)window.speechSynthesis?.cancel()}
     else if(l){if(front)l.on=!l.on;else if(back)page='detail'}
     else if(front){
-      if(row===6){const on=!any();lamps.forEach(x=>x.on=on)}
-      if(row===7)page='study';
-      if(row===8)page='area';
+      if(row===lamps.length){const on=!any();lamps.forEach(x=>x.on=on)}
+      if(row===lamps.length+1)page='study';
+      if(row===lamps.length+2)page='area';
     }
   }else if(page==='detail'){
     if(step){l.n=dim(l.n);l.on=true}
@@ -171,7 +190,7 @@ function draw(){
   let s='';
   function box(x,y,w,h,c=ink){s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>'}
   function txt(x,y,t,n=18,a='middle',inv=false,bold=600){
-    s+='<text x="'+x+'" y="'+(y+n*.35)+'" text-anchor="'+a+'" fill="'+(inv?bg:ink)+'" font-size="'+n+'" font-weight="'+bold+'" font-family="Arial,Yu Gothic UI,sans-serif">'+t+'</text>';
+    s+='<text x="'+x+'" y="'+(y+n*.35)+'" text-anchor="'+a+'" fill="'+(inv?bg:ink)+'" font-size="'+n+'" font-weight="'+bold+'" font-family="Arial,Yu Gothic UI,sans-serif">'+String(t).replaceAll('&','&amp;').replaceAll('<','&lt;')+'</text>';
   }
   box(0,0,400,300,bg);
   const guide=(a,b,c)=>[a,b,c].forEach((t,i)=>txt([56,184,323][i],278,t,15));
@@ -196,9 +215,9 @@ function draw(){
     txt(271,21,mute?'消音':'接続済',15);txt(382,21,'▰  82%',18,'end');
     box(10,40,380,2);box(10,256,380,2);
     if(page==='list'){
-      rows([...lamps.map((_,i)=>lamp(i)),any()?'全消灯':'全点灯','単語帳','部屋・ゾーン'],row,lamps.map(x=>x.on?x.n+'%':'消灯'),row===8?1:0);
-      box(394,row===8?65:45,3,165);
-      guide('▲▼ 選択',l?'● 点消灯':row===6?'● 実行':'● 開く',l?'●長押し 詳細':'▲▼長押し 休止');
+      rows([...lamps.map((_,i)=>lamp(i)),any()?'全消灯':'全点灯','単語帳','部屋・ゾーン'],row,lamps.map(x=>x.on?x.n+'%':'消灯'),Math.max(0,row-7));
+      if(lamps.length===6)box(394,row===8?65:45,3,165);
+      guide('▲▼ 選択',l?'● 点消灯':row===lamps.length?'● 実行':'● 開く',l?'●長押し 詳細':'▲▼長押し 休止');
     }else if(page==='detail'||page==='level'){
       const single=page==='detail',on=!single||l.on,n=single?l.n:level;
       txt(200,72,single?lamp(row):groups[group],21);
@@ -231,6 +250,7 @@ function render(msg=''){
   draw();
   document.documentElement.lang=en?'en':'ja';
   $('#lang').textContent=en?'日本語':'English';
+  $('#custom').textContent=tr('登録する照明を選ぶ','Choose lights');
   $('#reset').textContent=tr('最初に戻す','Reset');
   $('#caption').textContent=tr('下の光を選んで、操作するライトを変更','Select a light below to control it');
   const hints=[
@@ -248,7 +268,7 @@ function render(msg=''){
   const i=pages.indexOf(page);
   $('h1').textContent=en?names[i]:titles[i];
   $('#hint').textContent=tr(...hints[i]);
-  if(page==='list'&&row>=6)$('#hint').textContent=row===6?tr('●で6灯をまとめて点消灯します。','Tap ● to switch all six lights together.'):tr('●を押して開きます。','Tap ● to open the selected item.');
+  if(page==='list'&&row>=lamps.length)$('#hint').textContent=row===lamps.length?tr('●で登録した照明をまとめて点消灯します。','Tap ● to switch the listed lights together.'):tr('●を押して開きます。','Tap ● to open the selected item.');
   $('#msg').textContent=msg||(mute?tr('消音中','Muted'):'');
   $('#help').textContent=tr('キー操作　↑ ↓ Enter ／ Shift と同時押しで長押し','Keys: ↑ ↓ Enter · Add Shift to hold');
   $('#note').textContent=tr('架空の6灯を使うデモです。実際の照明には接続しません。','Six simulated lights. No connection to real devices.');
@@ -256,11 +276,12 @@ function render(msg=''){
   all('.keys button').forEach((b,j)=>b.textContent=keys[j]);
   all('.unit button').forEach((b,j)=>b.setAttribute('aria-label',keys[j]));
   all('.lamps button').forEach((b,j)=>{
-    const x=lamps[j];
+    const x=pool[j];
+    b.disabled=!lamps.includes(x);
     b.style.setProperty('--c',x.on?x.hex:'#779291');
     b.style.setProperty('--o',x.on ? .3+x.n*.007 : .35);
     b.innerHTML='<i></i>'+letter(j)+' '+(x.on?x.n+'%':tr('消灯','Off'));
-    b.classList.toggle('sel',row===j);
+    b.classList.toggle('sel',lamps[row]===x);
   });
   all('nav button').forEach(b=>{
     b.textContent=(b.dataset.page==='sleep'?'▲ + ▼  ':'')+(en?names:titles)[pages.indexOf(b.dataset.page)];
@@ -269,7 +290,7 @@ function render(msg=''){
 }
 for(let j=0;j<6;j++){
   const b=document.createElement('button');
-  b.onclick=()=>{row=j;go('list')};$('.lamps').append(b);
+  b.onclick=()=>{row=lamps.indexOf(pool[j]);go('list')};$('.lamps').append(b);
 }
 for(const p of ['list','detail','white','color','area','scene','study','sleep']){
   const b=document.createElement('button');b.dataset.page=p;
@@ -290,7 +311,54 @@ all('.unit button').forEach(b=>{
 document.addEventListener('click',e=>{
   if(e.detail&&e.target.closest('button'))e.target.closest('button').blur();
 });
+const dialog=$('dialog');
+$('#custom').onclick=()=>{
+  $('#dialog-title').textContent=tr('照明を選ぶ','Choose lights');
+  $('#instructions').textContent=tr('1〜6灯を選び、↑↓で順番を変更。表示名は12文字以内です。変更はこのページを開いている間だけ有効です。','Select 1–6 lights. Use ↑ and ↓ to reorder. Labels can have up to 12 characters. Changes last until you reset or reload.');
+  $('#apply').textContent=tr('反映する','Apply');
+  $('#cancel').textContent=tr('キャンセル','Cancel');
+  $('#warning').textContent='';
+  const draft=$('#draft');
+  draft.replaceChildren();
+  for(const x of [...lamps,...pool.filter(v=>!lamps.includes(v))]){
+    const item=document.createElement('div');
+    item.dataset.id=x.id;
+    const box=document.createElement('input'),label=document.createElement('label'),name=document.createElement('input');
+    box.type='checkbox';box.checked=lamps.includes(x);box.id='select-'+x.id;
+    label.htmlFor=box.id;label.textContent=letter(x.id);
+    name.type='text';name.value=x.label;name.autocomplete='off';
+    name.setAttribute('aria-label',tr('表示名 ','Label ')+letter(x.id));
+    name.disabled=!box.checked;
+    box.onchange=()=>name.disabled=!box.checked;
+    item.append(box,label,name);
+    for(const up of [true,false]){
+      const button=document.createElement('button');
+      button.textContent=up?'↑':'↓';
+      button.setAttribute('aria-label',letter(x.id)+' '+(up?tr('上へ','up'):tr('下へ','down')));
+      button.onclick=()=>{
+        const other=up?item.previousElementSibling:item.nextElementSibling;
+        if(other)draft.insertBefore(up?item:other,up?other:item);
+        button.focus();
+      };
+      item.append(button);
+    }
+    draft.append(item);
+  }
+  dialog.showModal();
+};
+$('#cancel').onclick=()=>dialog.close();
+$('#apply').onclick=()=>{
+  const chosen=all('#draft>div').filter(el=>el.querySelector('input').checked);
+  const labels=chosen.map(el=>el.querySelector('input[type=text]').value);
+  if(!chosen.length||new Set(labels).size!==labels.length||labels.some(t=>!t||t!==t.trim()||[...t].length>12||/[\p{C}\p{Zl}\p{Zp}]/u.test(t))){
+    $('#warning').textContent=tr('1灯以上選び、表示名の重複・空欄・前後の空白・文字数を確認してください。','Select a light and use unique labels of 1–12 characters without outer spaces.');
+    return;
+  }
+  lamps=chosen.map((el,j)=>{const x=pool[el.dataset.id];x.label=labels[j];return x});
+  row=0;dialog.close();go('list');
+};
 window.onkeydown=e=>{
+  if(dialog.open)return;
   if(e.altKey||e.ctrlKey||e.metaKey)return;
   const k={ArrowUp:'u',ArrowDown:'d',Enter:'f'}[e.key];
   if(!k||e.key==='Enter'&&e.target.tagName==='BUTTON'&&!e.shiftKey)return;
